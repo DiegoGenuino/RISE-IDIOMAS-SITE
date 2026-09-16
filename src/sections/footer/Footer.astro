@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
+import '@fontsource-variable/inter';
 import reachPhoto from '../../assets/images/reach/CTA-bg-v2.jpg';
+import riseLogo from '../../assets/shared/rise-logo.svg';
 import NewsletterForm from '../../components/newsletter/NewsletterForm.astro';
 import { WHATSAPP_PHONE, site, socialLinks, whatsappLink } from '../../data/site';
 
@@ -68,18 +70,7 @@ const socialPaths: Record<string, string> = {
 
 <footer class="ds-footer ds-dark relative overflow-hidden text-white">
   <!-- ── Newsletter ────────────────────────────────────────────────────── -->
-  <div class="ds-foot-band ds-foot-hero">
-    <Image
-      src={reachPhoto}
-      alt=""
-      class="ds-foot-photo"
-      widths={[960, 1440, 1920]}
-      sizes="100vw"
-      loading="lazy"
-      quality={82}
-    />
-    <div class="ds-foot-photo-shade" aria-hidden="true"></div>
-
+  <div class="ds-foot-band ds-foot-hero" style={`--newsletter-photo: url('${reachPhoto.src}');`}>
     <div class="ds-shell ds-foot-news">
       <div>
         <p class="ds-foot-kicker">Continue a conversa</p>
@@ -100,7 +91,9 @@ const socialPaths: Record<string, string> = {
   <div class="ds-foot-band ds-foot-main">
     <div class="ds-shell ds-foot-grid">
       <div class="ds-foot-cell ds-foot-brand">
-        <p class="ds-foot-mark">Rise Idiomas</p>
+        <a href="/" class="ds-foot-logo-link" aria-label="Rise Idiomas — página inicial">
+          <Image src={riseLogo} alt="" class="ds-foot-logo" loading="lazy" />
+        </a>
         <p class="ds-foot-note">
           Idiomas ensinados de um jeito próximo, vivo e conectado às experiências que você quer
           viver.
@@ -374,7 +367,6 @@ const socialPaths: Record<string, string> = {
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--color-abyss-ink);
   }
 
@@ -575,7 +567,13 @@ const socialPaths: Record<string, string> = {
 
   /* Direção editorial: fotografia natural, contraste suave e linhas discretas. */
   .ds-footer {
-    background: #081a36;
+    --font-mono: 'Inter Variable', 'Inter', sans-serif;
+    background: #030914;
+    font-family: 'Inter Variable', 'Inter', sans-serif;
+  }
+
+  .ds-footer :global(*) {
+    font-family: 'Inter Variable', 'Inter', sans-serif;
   }
 
   .ds-foot-band {
@@ -587,32 +585,16 @@ const socialPaths: Record<string, string> = {
     display: grid;
     min-height: clamp(25rem, 42vw, 36rem);
     overflow: hidden;
-  }
-
-  .ds-foot-photo,
-  .ds-foot-photo-shade {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .ds-foot-photo {
-    z-index: -3;
-    object-fit: cover;
-    object-position: 50% 52%;
-  }
-
-  .ds-foot-photo-shade {
-    z-index: -2;
-    background:
+    background-image:
       linear-gradient(
         90deg,
         rgb(7 23 47 / 0.88) 0%,
         rgb(7 23 47 / 0.68) 48%,
         rgb(7 23 47 / 0.28) 100%
       ),
-      linear-gradient(180deg, rgb(7 23 47 / 0.22), rgb(7 23 47 / 0.68));
+      linear-gradient(180deg, rgb(7 23 47 / 0.22), rgb(7 23 47 / 0.68)), var(--newsletter-photo);
+    background-size: cover;
+    background-position: 50% 52%;
   }
 
   .ds-foot-hero::before,
@@ -679,8 +661,7 @@ const socialPaths: Record<string, string> = {
   }
 
   .ds-foot-main {
-    background:
-      radial-gradient(circle at 82% 20%, rgb(90 123 173 / 0.1), transparent 28rem), #081a36;
+    background-color: #030914;
   }
 
   .ds-foot-grid {
@@ -693,7 +674,7 @@ const socialPaths: Record<string, string> = {
   }
 
   .ds-foot-cell + .ds-foot-cell::before {
-    background-color: rgb(255 255 255 / 0.11);
+    display: none;
   }
 
   .ds-foot-cell:first-child {
@@ -704,10 +685,14 @@ const socialPaths: Record<string, string> = {
     padding-right: 0;
   }
 
-  .ds-foot-mark {
-    font-size: 1.15rem;
-    font-weight: 650;
-    letter-spacing: -0.025em;
+  .ds-foot-logo-link {
+    display: inline-flex;
+  }
+
+  .ds-foot-logo {
+    display: block;
+    width: 5.25rem;
+    height: auto;
   }
 
   .ds-foot-col-title {
@@ -715,8 +700,9 @@ const socialPaths: Record<string, string> = {
     font-family: inherit;
     font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.11em;
-    color: rgb(231 237 255 / 0.72);
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
   }
 
   .ds-foot-col-num {
@@ -749,10 +735,10 @@ const socialPaths: Record<string, string> = {
     gap: 0.55rem;
     margin-top: 1.5rem;
     padding: 0.55rem 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.18);
+    border: 1px solid rgb(255 255 255 / 0%);
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: none;
+    background: rgb(255 255 255 / 0%);
+    box-shadow: inset 0px 4px 10px 0px #5f5f5f;
     font-size: 0.64rem;
     color: rgb(231 237 255 / 0.72);
   }
@@ -783,14 +769,11 @@ const socialPaths: Record<string, string> = {
   }
 
   @media (max-width: 939px) {
-    .ds-foot-photo {
-      object-position: 62% center;
-    }
-
-    .ds-foot-photo-shade {
-      background:
+    .ds-foot-hero {
+      background-image:
         linear-gradient(90deg, rgb(7 23 47 / 0.84), rgb(7 23 47 / 0.42)),
-        linear-gradient(180deg, rgb(7 23 47 / 0.18), rgb(7 23 47 / 0.76));
+        linear-gradient(180deg, rgb(7 23 47 / 0.18), rgb(7 23 47 / 0.76)), var(--newsletter-photo);
+      background-position: 62% center;
     }
 
     .ds-foot-news {
@@ -807,7 +790,6 @@ const socialPaths: Record<string, string> = {
     .ds-foot-brand {
       grid-column: 1 / -1;
       padding: 3.5rem 0;
-      border-bottom: 1px solid rgb(255 255 255 / 0.11);
     }
 
     .ds-foot-cell:nth-child(even) {
@@ -822,14 +804,10 @@ const socialPaths: Record<string, string> = {
   @media (max-width: 639px) {
     .ds-foot-hero {
       min-height: 38rem;
-    }
-
-    .ds-foot-photo {
-      object-position: 67% center;
-    }
-
-    .ds-foot-photo-shade {
-      background: linear-gradient(180deg, rgb(7 23 47 / 0.3), rgb(7 23 47 / 0.86) 76%);
+      background-image:
+        linear-gradient(180deg, rgb(7 23 47 / 0.3), rgb(7 23 47 / 0.86) 76%),
+        var(--newsletter-photo);
+      background-position: 67% center;
     }
 
     .ds-foot-news {
@@ -850,7 +828,6 @@ const socialPaths: Record<string, string> = {
     .ds-foot-cell {
       grid-column: auto;
       padding: 2.5rem 0;
-      border-bottom: 1px solid rgb(255 255 255 / 0.11);
     }
 
     .ds-foot-cell + .ds-foot-cell::before {
@@ -859,7 +836,6 @@ const socialPaths: Record<string, string> = {
 
     .ds-foot-cell:last-child {
       padding-right: 0;
-      border-bottom: 0;
     }
 
     .ds-foot-legal {

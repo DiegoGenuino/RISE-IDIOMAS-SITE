@@ -3,6 +3,8 @@ import SectionHeading from '../../components/ui/SectionHeading.astro';
 import { getBlogList } from '../../lib/sanity.blog';
 
 const youtubeChannelUrl = 'https://www.youtube.com/@rise.idiomas/';
+const youtubeIconPath =
+  'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.872.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814Z';
 const youtubeFeedUrl =
   'https://www.youtube.com/feeds/videos.xml?channel_id=UCduXA0CEoMWIDojyi5kH0aw';
 const youtubeFallback = {
@@ -148,8 +150,9 @@ try {
                 />
                 <span class="ds-video-chip">Último vídeo</span>
                 <span class="ds-video-play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="m9.25 7.3 7.5 4.7-7.5 4.7V7.3Z" />
+                  <svg viewBox="0 0 24 24">
+                    <path d={youtubeIconPath} fill="#ff0000" />
+                    <path d="M9.545 15.568V8.432L15.818 12l-6.273 3.568Z" fill="#fff" />
                   </svg>
                 </span>
               </span>
@@ -167,7 +170,6 @@ try {
                 </span>
 
                 <span class="ds-post-footer">
-                  <span class="ds-post-reading">Assistir agora</span>
                   <span class="ds-post-action" aria-hidden="true">
                     <svg viewBox="0 0 16 16" fill="none">
                       <path d="M4 12 12 4M6 4h6v6" />
@@ -242,29 +244,19 @@ try {
     height: 100%;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 0.75rem;
+    border: 0;
+    border-radius: 0;
     background-color: color-mix(in srgb, var(--color-surface) 96%, var(--color-brand-25));
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-brand-100) 68%, var(--color-neutral-100)),
-      0 5px 18px -14px rgb(6 27 49 / 0.35);
+    box-shadow: 0 5px 18px -14px rgb(6 27 49 / 0.35);
     transition:
       transform var(--dur-base) var(--ease-out-expo),
       box-shadow var(--dur-base) var(--ease-out-expo);
   }
 
+  /* Desativa também o contorno em gradiente herdado do ds-card. */
+  .ds-post.ds-card::before,
   .ds-post.ds-card::after {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 4;
-    height: 2px;
-    background: linear-gradient(90deg, var(--post-accent), var(--post-accent-end));
-    content: '';
-    opacity: 0.78;
-    transform: scaleX(0.34);
-    transform-origin: left;
-    transition:
-      opacity var(--dur-fast) var(--ease),
-      transform var(--dur-slow) var(--ease-out-expo);
+    display: none;
   }
 
   .ds-video-card.ds-card {
@@ -276,6 +268,10 @@ try {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .ds-teaser-grid > li {
+    display: flex;
   }
 
   .ds-channel-link {
@@ -303,9 +299,10 @@ try {
     aspect-ratio: 16 / 9;
     margin: 0.5rem 0.5rem 0;
     overflow: hidden;
-    border-radius: 0.5rem;
+    border: 0;
+    border-radius: 0;
     background-color: var(--color-brand-25);
-    box-shadow: inset 0 0 0 1px rgb(6 27 49 / 0.05);
+    box-shadow: none;
   }
 
   .ds-post-cover::after {
@@ -389,23 +386,18 @@ try {
     left: 50%;
     z-index: 2;
     display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3.5rem;
+    height: 3.5rem;
     place-items: center;
-    background-color: #e21b4d;
-    box-shadow:
-      0 10px 28px -10px rgb(6 27 49 / 0.5),
-      inset 0 0 0 1px rgb(255 255 255 / 0.24);
-    color: #fff;
+    background-color: transparent;
+    box-shadow: none;
     transform: translate(-50%, -50%);
-    transition:
-      background-color var(--dur-micro) var(--ease),
-      transform var(--dur-base) var(--ease-out-expo);
+    transition: transform var(--dur-base) var(--ease-out-expo);
   }
 
   .ds-video-play svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 100%;
+    height: 100%;
   }
 
   .ds-post-cover img {
@@ -418,14 +410,7 @@ try {
   @media (hover: hover) {
     .ds-post.ds-card:hover {
       transform: translate3d(0, -4px, 0);
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--post-accent) 22%, var(--color-neutral-100)),
-        0 18px 42px -22px rgb(6 27 49 / 0.42);
-    }
-
-    .ds-post.ds-card:hover::after {
-      opacity: 1;
-      transform: scaleX(1);
+      box-shadow: 0 18px 42px -22px rgb(6 27 49 / 0.42);
     }
 
     .ds-post:hover .ds-post-cover img {
@@ -433,7 +418,6 @@ try {
     }
 
     .ds-video-card:hover .ds-video-play {
-      background-color: #c81040;
       transform: translate(-50%, -50%) scale(1.08);
     }
 
@@ -443,7 +427,7 @@ try {
 
     .ds-post:hover .ds-post-action {
       background-color: var(--post-accent);
-      box-shadow: inset 0 0 0 1px var(--post-accent);
+      box-shadow: none;
       color: #fff;
       transform: translate3d(2px, -2px, 0);
     }
@@ -475,9 +459,10 @@ try {
 
   .ds-post-kind {
     padding: 0.3rem 0.5rem;
-    border-radius: var(--radius-sm);
+    border: 0;
+    border-radius: 0;
     background-color: var(--color-brand-25);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand) 12%, transparent);
+    box-shadow: none;
     color: var(--color-brand-strong);
     font-size: 0.6875rem;
     font-weight: 650;
@@ -486,7 +471,6 @@ try {
 
   .ds-post-kind--video {
     background-color: #fff0f4;
-    box-shadow: inset 0 0 0 1px rgb(216 25 72 / 0.14);
     color: #c81040;
   }
 
@@ -536,11 +520,12 @@ try {
   .ds-post-action {
     display: grid;
     flex: 0 0 auto;
+    margin-inline-start: auto;
     width: 2rem;
     height: 2rem;
     place-items: center;
     background-color: color-mix(in srgb, var(--post-accent) 7%, var(--color-surface));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--post-accent) 16%, transparent);
+    box-shadow: none;
     color: var(--post-accent);
     transition:
       color var(--dur-fast) var(--ease),
@@ -559,8 +544,12 @@ try {
   }
 
   .ds-post:focus-visible {
-    outline: 2px solid var(--post-accent);
-    outline-offset: 3px;
+    outline: none;
+  }
+
+  .ds-post:focus-visible .ds-post-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   @media (min-width: 640px) {
@@ -569,15 +558,14 @@ try {
     }
   }
 
-  @media (min-width: 1180px) {
+  @media (min-width: 940px) {
     .ds-teaser-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ds-post.ds-card,
-    .ds-post.ds-card::after,
     .ds-post-cover img,
     .ds-video-play,
     .ds-post-action {

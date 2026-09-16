@@ -1,88 +1,80 @@
 ---
 import SectionHeading from '../../components/ui/SectionHeading.astro';
+import Button from '../../components/ui/Button.astro';
 import { journey } from '../../data/journey';
-
-/**
- * Trilha A1 → C2 em cards sticky.
- *
- * Cada nível entra sobre o anterior durante o scroll. A cor ganha profundidade
- * conforme a proficiência avança, transformando a escala CEFR numa narrativa
- * visual — sem bloquear o scroll e com fallback linear no mobile.
- */
-const levels = journey.map((stage) => stage.level);
 ---
 
-<section id="trilha" class="bg-surface-alt py-20 lg:py-28" aria-labelledby="trilha-titulo">
-  <div class="ds-shell flex flex-col gap-12">
+<section id="trilha" class="ds-journey" aria-labelledby="trilha-titulo">
+  <div class="ds-shell ds-journey-shell">
     <SectionHeading
       title="Do primeiro <em>hello</em> à proficiência certificada"
-      lead="A escala CEFR descreve o que você consegue fazer em cada nível. As horas são a referência pública do Cambridge Assessment — não uma promessa de prazo."
+      lead="Veja o que você passa a fazer em cada nível. A carga horária é uma referência do Cambridge Assessment — não uma promessa de prazo."
       class="ds-reveal"
       id="trilha-titulo"
     />
 
-    <ol class="ds-level-stack" data-level-stack>
-      {
-        journey.map((stage, index) => (
-          <li
-            class="ds-level-stage ds-reveal"
-            style={`--reveal-i:${index}; --step:${index}`}
-            data-dark={index >= 3}
-          >
-            <article class="ds-level-card">
-              <div class="ds-level-glow" aria-hidden="true" />
-              <span class="ds-level-watermark" aria-hidden="true">
-                {stage.level}
-              </span>
+    <div class="ds-journey-layout">
+      <nav class="ds-level-index" aria-label="Níveis da trilha CEFR">
+        <ol class="ds-level-topics">
+          {
+            journey.map((stage, index) => (
+              <li>
+                <a
+                  class:list={['ds-level-topic', { 'is-active': index === 0 }]}
+                  href={`#nivel-${stage.level.toLowerCase()}`}
+                  aria-controls={`nivel-${stage.level.toLowerCase()}`}
+                  aria-current={index === 0 ? 'step' : undefined}
+                  data-level-topic
+                >
+                  <span class="ds-level-topic-code">{stage.level}</span>
+                  <span class="ds-level-topic-name">{stage.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
 
-              <header class="ds-level-head">
-                <div class="ds-level-id">
-                  <span class="ds-level-badge">{stage.level}</span>
-                  <div>
-                    <span class="ds-level-kicker">Nível CEFR</span>
-                    <span class="ds-level-sequence">
-                      Etapa {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                </div>
-                <span class="ds-level-count">{String(index + 1).padStart(2, '0')} / 06</span>
-              </header>
+      <ol class="ds-level-grid" data-level-stack>
+        {
+          journey.map((stage, index) => (
+            <li
+              id={`nivel-${stage.level.toLowerCase()}`}
+              class="ds-level-item"
+              style={`--step:${index}`}
+            >
+              <article
+                class="ds-level-card"
+                aria-labelledby={`nivel-titulo-${stage.level.toLowerCase()}`}
+              >
+                <header class="ds-level-head">
+                  <span class="ds-level-code">{stage.level}</span>
+                  <span class="ds-level-step">Nível CEFR</span>
+                </header>
 
-              <div class="ds-level-layout">
-                <div class="ds-level-intro">
-                  <p class="ds-level-label">Sua evolução</p>
-                  <h3 class="ds-level-name">{stage.name}</h3>
-                  <p class="ds-level-can">{stage.can}</p>
-                </div>
-
-                <div class="ds-level-outcomes">
-                  <p class="ds-level-label">O que você passa a fazer</p>
-                  <ul>
-                    {stage.milestones.map((milestone) => (
-                      <li>
-                        <svg viewBox="0 0 20 20" aria-hidden="true">
-                          <path d="m5 10 3.2 3.2L15 6.8" />
-                        </svg>
-                        {milestone}
-                      </li>
-                    ))}
-                  </ul>
+                <div class="ds-level-copy">
+                  <h3 id={`nivel-titulo-${stage.level.toLowerCase()}`} class="ds-level-card-title">
+                    {stage.name}
+                  </h3>
+                  <p>{stage.can}</p>
                 </div>
 
-                <aside class="ds-level-meta">
-                  <div>
-                    <span class="ds-level-label">Carga de referência</span>
+                <footer class="ds-level-footer">
+                  <div class="ds-level-hours">
+                    <span>Carga de referência</span>
                     <strong>{stage.hours}</strong>
-                    <small>horas guiadas acumuladas</small>
                   </div>
-                  <button type="button" class="ds-level-course" data-scroll-to="modalidades">
-                    <span>
-                      <small>Trilha recomendada</small>
-                      {stage.courseLabel}
-                    </span>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    class="rounded-md! px-3.5!"
+                    data-scroll-to="modalidades"
+                  >
+                    Ver cursos
                     <svg
-                      width="16"
-                      height="16"
+                      width="14"
+                      height="14"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -94,604 +86,434 @@ const levels = journey.map((stage) => stage.level);
                     >
                       <path d="M5 12h13M12 5l7 7-7 7" />
                     </svg>
-                  </button>
-                </aside>
-              </div>
-
-              <footer class="ds-level-progress" aria-label={`Progresso até o nível ${stage.level}`}>
-                {levels.map((level, levelIndex) => (
-                  <span
-                    class:list={[
-                      'ds-progress-step',
-                      { 'is-complete': levelIndex <= index, 'is-current': levelIndex === index },
-                    ]}
-                  >
-                    <i aria-hidden="true" />
-                    <small>{level}</small>
-                  </span>
-                ))}
-              </footer>
-            </article>
-          </li>
-        ))
-      }
-    </ol>
+                  </Button>
+                </footer>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
-  .ds-level-stack {
+  .ds-journey {
+    overflow: clip;
+    padding-block: clamp(5rem, 8vw, 7rem);
+    background: var(--color-surface-alt);
+  }
+
+  .ds-journey :global(#trilha-titulo em) {
     position: relative;
+    display: inline-block;
+    background: #533afd;
+    padding: 0px 20px;
+    color: white;
+    border-radius: 10px;
+    font-style: normal;
+  }
+
+  .ds-journey-shell {
+    display: flex;
+    max-width: 100rem;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .ds-journey-layout {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: minmax(15rem, 0.78fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: clamp(3rem, 7vw, 7.5rem);
+  }
+
+  .ds-level-index {
+    position: sticky;
+    top: clamp(5rem, 10vh, 7rem);
+    min-width: 0;
+    padding-block: 0.5rem;
+  }
+
+  .ds-level-topics {
+    display: grid;
+    gap: 0.25rem;
     list-style: none;
   }
 
-  .ds-level-stage {
-    --accent: var(--color-brand-400);
-    --stack-depth: 0;
-    position: relative;
+  .ds-level-topic {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-block: 0.45rem;
+    text-decoration: none;
+    color: var(--color-ink-muted);
+    transition:
+      color var(--dur-base) var(--ease),
+      transform var(--dur-base) var(--ease-card);
+  }
+
+  .ds-level-topic:hover {
+    color: var(--color-brand-700);
+  }
+
+  .ds-level-topic:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--color-brand);
+    outline-offset: 4px;
+  }
+
+  .ds-level-topic.is-active {
+    color: var(--color-ink);
+    transform: translateX(0.4rem);
+  }
+
+  .ds-level-topic-code {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+
+  .ds-level-topic-name {
+    font-size: clamp(1.5rem, 2.8vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .ds-level-grid {
+    display: block;
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-bottom: clamp(2rem, 8vh, 5rem);
+    list-style: none;
+  }
+
+  .ds-level-item {
+    --entry-x: clamp(0.75rem, 2.5vw, 2rem);
+    --entry-y: clamp(4.5rem, 10vh, 7rem);
+    --entry-rotate: 3deg;
+    position: sticky;
+    top: calc(clamp(5rem, 10vh, 7rem) + var(--step) * 0.7rem);
     z-index: calc(10 + var(--step));
+    min-width: 0;
+    margin-bottom: clamp(7rem, 18vh, 11rem);
+    scroll-margin-top: 6rem;
     list-style: none;
   }
 
-  .ds-level-stage:nth-child(2) {
-    --accent: #776bff;
+  .ds-level-item:nth-child(even) {
+    --entry-x: calc(clamp(0.75rem, 2.5vw, 2rem) * -1);
+    --entry-rotate: -3deg;
   }
 
-  .ds-level-stage:nth-child(3) {
-    --accent: var(--color-brand);
-  }
-
-  .ds-level-stage:nth-child(4),
-  .ds-level-stage:nth-child(5) {
-    --accent: var(--color-aqua);
-  }
-
-  .ds-level-stage:nth-child(6) {
-    --accent: var(--color-lime);
+  .ds-level-item:last-child {
+    margin-bottom: 0;
   }
 
   .ds-level-card {
-    position: relative;
-    isolation: isolate;
+    --card-bg: #6d2cf0;
+    --card-cap: #9b6bff;
+    --card-fg: #fff;
+    --card-muted: rgb(255 255 255 / 0.78);
+    --card-line: rgb(255 255 255 / 0.28);
+    display: flex;
+    min-height: 22rem;
+    height: 100%;
+    flex-direction: column;
     overflow: hidden;
-    min-height: 25rem;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border: 1px solid var(--color-brand-100);
-    background: var(--color-surface);
-    box-shadow: 0 20px 55px -28px rgba(13, 23, 56, 0.35);
-    transform: scale(calc(1 - var(--stack-depth) * 0.035));
-    transform-origin: top center;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: var(--radius-xl);
+    background: var(--card-bg);
+    color: var(--card-fg);
+    box-shadow:
+      inset 0 20px 0 0 var(--card-cap),
+      0 18px 40px -30px rgb(6 27 49 / 0.7);
+    transform-origin: center bottom;
     transition:
-      transform 180ms linear,
+      opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 680ms cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow var(--dur-base) var(--ease-card);
   }
 
-  .ds-level-stage:nth-child(2) .ds-level-card {
-    background: #f6f5ff;
+  .ds-level-grid.is-motion-ready .ds-level-item.is-pending .ds-level-card {
+    opacity: 0;
+    transform: translate3d(var(--entry-x), var(--entry-y), 0) rotate(var(--entry-rotate));
+    box-shadow:
+      inset 0 20px 0 0 var(--card-cap),
+      0 8px 24px -24px rgb(6 27 49 / 0.24);
+    will-change: transform, opacity;
   }
 
-  .ds-level-stage:nth-child(3) .ds-level-card {
-    background: #e9e7ff;
+  .ds-level-item:nth-child(2) .ds-level-card {
+    --card-bg: #006ee6;
+    --card-cap: #52a4ff;
   }
 
-  .ds-level-stage:nth-child(4) .ds-level-card {
-    border-color: #4b47b5;
-    background: #353097;
+  .ds-level-item:nth-child(3) .ds-level-card {
+    --card-bg: #00c878;
+    --card-cap: #5fe2a7;
+    --card-fg: var(--color-ink);
+    --card-muted: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    --card-line: color-mix(in srgb, var(--color-ink) 24%, transparent);
   }
 
-  .ds-level-stage:nth-child(5) .ds-level-card {
-    border-color: #35318c;
-    background: #211d67;
+  .ds-level-item:nth-child(4) .ds-level-card {
+    --card-bg: #ff9818;
+    --card-cap: #ffc565;
+    --card-fg: var(--color-ink);
+    --card-muted: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    --card-line: color-mix(in srgb, var(--color-ink) 24%, transparent);
   }
 
-  .ds-level-stage:nth-child(6) .ds-level-card {
-    border-color: #28336f;
-    background: #101633;
+  .ds-level-item:nth-child(5) .ds-level-card {
+    --card-bg: #f63e68;
+    --card-cap: #ff8aa4;
+    --card-fg: var(--color-ink);
+    --card-muted: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    --card-line: color-mix(in srgb, var(--color-ink) 24%, transparent);
   }
 
-  .ds-level-card::before {
-    position: absolute;
-    inset: 0 auto auto 0;
-    z-index: 2;
-    width: 100%;
-    height: 3px;
-    content: '';
-    background: linear-gradient(
-      90deg,
-      var(--accent),
-      color-mix(in srgb, var(--accent) 30%, transparent)
-    );
-  }
-
-  .ds-level-glow {
-    position: absolute;
-    z-index: -1;
-    top: -12rem;
-    right: -8rem;
-    width: 34rem;
-    height: 34rem;
-    border-radius: 50%;
-    opacity: 0.18;
-    background: radial-gradient(circle, var(--accent), transparent 66%);
-    filter: blur(8px);
-    pointer-events: none;
-    transition: opacity var(--dur-base) var(--ease);
-  }
-
-  .ds-level-stage.is-active .ds-level-glow {
-    opacity: 0.3;
-  }
-
-  .ds-level-watermark {
-    position: absolute;
-    z-index: -1;
-    right: clamp(1rem, 5vw, 4rem);
-    bottom: -0.24em;
-    font-family: var(--font-mono);
-    font-size: clamp(8rem, 18vw, 15rem);
-    font-weight: 700;
-    line-height: 0.8;
-    letter-spacing: -0.12em;
-    color: var(--color-brand-900);
-    opacity: 0.035;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  [data-dark='true'] .ds-level-watermark {
-    color: #fff;
-    opacity: 0.035;
+  .ds-level-item:nth-child(6) .ds-level-card {
+    --card-bg: #2936c9;
+    --card-cap: #6677ff;
   }
 
   .ds-level-head {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-brand-100) 72%, transparent);
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--card-line);
   }
 
-  .ds-level-id {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-  }
-
-  .ds-level-badge {
-    display: grid;
-    width: 3.25rem;
-    height: 3.25rem;
-    place-items: center;
-    background: var(--accent);
-    box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--accent) 68%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+  .ds-level-code {
+    font-size: clamp(2.6rem, 5vw, 4.25rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--color-brand-950);
+    line-height: 0.82;
+    letter-spacing: -0.04em;
   }
 
-  .ds-level-stage:nth-child(-n + 3) .ds-level-badge {
-    color: #fff;
-  }
-
-  .ds-level-kicker,
-  .ds-level-sequence,
-  .ds-level-count,
-  .ds-level-label {
-    display: block;
+  .ds-level-step,
+  .ds-level-hours span {
     font-family: var(--font-mono);
     font-size: 0.625rem;
     font-weight: 650;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    color: var(--card-muted);
   }
 
-  .ds-level-kicker,
-  .ds-level-label {
-    color: var(--color-ink-muted);
-  }
-
-  .ds-level-sequence {
-    margin-top: 0.2rem;
-    color: var(--color-ink);
-  }
-
-  .ds-level-count {
-    color: var(--color-brand-400);
-  }
-
-  .ds-level-layout {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 2rem;
-    padding-block: clamp(2rem, 5vw, 3.5rem);
-  }
-
-  .ds-level-name {
-    margin-top: 0.6rem;
-    font-size: clamp(1.75rem, 3vw, 2.6rem);
-    font-weight: 650;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: var(--color-ink);
-  }
-
-  .ds-level-can {
-    max-width: 34rem;
-    margin-top: 1rem;
-    font-size: clamp(0.95rem, 1.4vw, 1.125rem);
-    line-height: 1.6;
-    color: var(--color-ink-soft);
-  }
-
-  .ds-level-outcomes {
-    padding-left: 2rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-brand-100) 72%, transparent);
-  }
-
-  .ds-level-outcomes ul {
-    display: grid;
-    gap: 0.8rem;
-    margin-top: 1rem;
-    list-style: none;
-  }
-
-  .ds-level-outcomes li {
+  .ds-level-copy {
     display: flex;
-    align-items: flex-start;
-    gap: 0.7rem;
-    font-size: 0.825rem;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-block: 2rem;
+  }
+
+  .ds-level-card-title {
+    display: none;
+    max-width: 12ch;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .ds-level-copy p {
+    max-width: 34ch;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
     line-height: 1.45;
-    color: var(--color-ink-soft);
+    color: var(--card-muted);
   }
 
-  .ds-level-outcomes svg {
-    flex: 0 0 auto;
-    width: 1.15rem;
-    height: 1.15rem;
-    padding: 0.18rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    stroke: var(--accent);
-    stroke-width: 2.5;
-    fill: none;
-  }
-
-  .ds-level-meta {
-    grid-column: 1 / -1;
+  .ds-level-footer {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-brand-100) 72%, transparent);
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--card-line);
   }
 
-  .ds-level-meta strong,
-  .ds-level-meta small {
-    display: block;
-  }
-
-  .ds-level-meta strong {
-    margin-top: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: var(--color-ink);
-  }
-
-  .ds-level-meta > div > small {
-    margin-top: 0.4rem;
-    font-size: 0.675rem;
-    color: var(--color-ink-muted);
-  }
-
-  .ds-level-course {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    min-width: min(100%, 14rem);
-    padding: 0.75rem 0.85rem;
-    border: 1px solid color-mix(in srgb, var(--color-brand-200) 80%, transparent);
-    background: color-mix(in srgb, var(--color-surface) 74%, transparent);
-    font-size: 0.78rem;
-    font-weight: 650;
-    text-align: left;
-    color: var(--color-brand-800);
-    cursor: pointer;
-    transition:
-      border-color var(--dur-fast) var(--ease),
-      background-color var(--dur-fast) var(--ease);
-  }
-
-  .ds-level-course small {
-    margin-bottom: 0.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.55rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--color-ink-muted);
-  }
-
-  .ds-level-course:hover {
-    border-color: var(--accent);
-    background: var(--color-surface);
-  }
-
-  .ds-level-progress {
-    position: relative;
-    z-index: 1;
+  .ds-level-hours {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0;
+    gap: 0.3rem;
   }
 
-  .ds-progress-step {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.4rem;
-    color: var(--color-neutral-300);
-  }
-
-  .ds-progress-step::before,
-  .ds-progress-step::after {
-    position: absolute;
-    top: 0.3rem;
-    width: 50%;
-    height: 1px;
-    content: '';
-    background: currentColor;
-    opacity: 0.55;
-  }
-
-  .ds-progress-step::before {
-    left: 0;
-  }
-
-  .ds-progress-step::after {
-    right: 0;
-  }
-
-  .ds-progress-step:first-child::before,
-  .ds-progress-step:last-child::after {
-    display: none;
-  }
-
-  .ds-progress-step i {
-    position: relative;
-    z-index: 1;
-    width: 0.65rem;
-    height: 0.65rem;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    background: var(--color-surface);
-  }
-
-  .ds-progress-step small {
+  .ds-level-hours strong {
     font-family: var(--font-mono);
-    font-size: 0.575rem;
+    font-size: 0.9rem;
     font-weight: 650;
-    letter-spacing: 0.05em;
+    letter-spacing: -0.02em;
   }
 
-  .ds-progress-step.is-complete {
-    color: var(--accent);
+  @media (hover: hover) {
+    .ds-level-card:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        inset 0 20px 0 0 var(--card-cap),
+        0 24px 48px -28px rgb(6 27 49 / 0.56);
+    }
   }
 
-  .ds-progress-step.is-complete i {
-    background: currentColor;
-  }
+  @media (max-width: 879px) {
+    .ds-journey-layout {
+      grid-template-columns: 1fr;
+      gap: clamp(2rem, 7vw, 3rem);
+    }
 
-  .ds-progress-step.is-current i {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
-    transform: scale(1.12);
-  }
+    .ds-level-index {
+      position: relative;
+      top: auto;
+      padding-block: 0;
+    }
 
-  [data-dark='true'] .ds-level-head,
-  [data-dark='true'] .ds-level-outcomes,
-  [data-dark='true'] .ds-level-meta {
-    border-color: rgba(255, 255, 255, 0.12);
-  }
+    .ds-level-topics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem 1.25rem;
+    }
 
-  [data-dark='true'] .ds-level-kicker,
-  [data-dark='true'] .ds-level-label,
-  [data-dark='true'] .ds-level-meta > div > small,
-  [data-dark='true'] .ds-level-course small {
-    color: rgba(218, 228, 248, 0.62);
-  }
+    .ds-level-topic {
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+      gap: 0.6rem;
+    }
 
-  [data-dark='true'] .ds-level-sequence,
-  [data-dark='true'] .ds-level-name,
-  [data-dark='true'] .ds-level-meta strong {
-    color: #fff;
-  }
+    .ds-level-topic-name {
+      max-width: none;
+      font-size: clamp(1.1rem, 4.5vw, 1.45rem);
+      line-height: 1.12;
+    }
 
-  [data-dark='true'] .ds-level-can,
-  [data-dark='true'] .ds-level-outcomes li {
-    color: rgba(225, 233, 250, 0.82);
-  }
+    .ds-level-grid {
+      max-width: none;
+      margin-inline: 0;
+    }
 
-  [data-dark='true'] .ds-level-course {
-    border-color: rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-  }
-
-  [data-dark='true'] .ds-level-course:hover {
-    border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.13);
-  }
-
-  [data-dark='true'] .ds-progress-step {
-    color: rgba(255, 255, 255, 0.24);
-  }
-
-  [data-dark='true'] .ds-progress-step.is-complete {
-    color: var(--accent);
-  }
-
-  [data-dark='true'] .ds-progress-step i {
-    background: #211d67;
-  }
-
-  .ds-level-stage:nth-child(4) .ds-progress-step i {
-    background: #353097;
-  }
-
-  .ds-level-stage:nth-child(6) .ds-progress-step i {
-    background: #101633;
-  }
-
-  [data-dark='true'] .ds-progress-step.is-complete i {
-    background: currentColor;
-  }
-
-  @media (min-width: 940px) {
-    .ds-level-stack {
+    .ds-level-card-title {
       display: block;
-      padding-bottom: 4rem;
     }
 
-    .ds-level-stage {
-      position: sticky;
-      top: calc(clamp(5.5rem, 8vh, 7.5rem) + var(--step) * 0.7rem);
-      margin-bottom: clamp(8rem, 22vh, 14rem);
+    .ds-level-copy p {
+      margin-top: 0.85rem;
+    }
+  }
+
+  @media (max-width: 399px) {
+    .ds-level-card {
+      min-height: 20rem;
     }
 
-    .ds-level-stage:last-child {
+    .ds-level-footer {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .ds-level-footer :global(a),
+    .ds-level-footer :global(button) {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), (max-height: 39rem) {
+    .ds-level-index {
+      position: relative;
+      top: auto;
+    }
+
+    .ds-level-item {
+      position: relative;
+      top: auto;
+      margin-bottom: 1rem;
+    }
+
+    .ds-level-item:last-child {
       margin-bottom: 0;
     }
 
     .ds-level-card {
-      min-height: 27rem;
-    }
-
-    .ds-level-layout {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(12rem, 0.7fr);
-    }
-
-    .ds-level-meta {
-      grid-column: auto;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: space-between;
-      padding-top: 0;
-      padding-left: 2rem;
-      border-top: 0;
-      border-left: 1px solid color-mix(in srgb, var(--color-brand-100) 72%, transparent);
-    }
-
-    [data-dark='true'] .ds-level-meta {
-      border-top: 0;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .ds-level-card {
-      min-height: 0;
-      padding: 1.5rem;
-    }
-
-    .ds-level-layout {
-      grid-template-columns: 1fr;
-      gap: 1.75rem;
-      padding-block: 2rem;
-    }
-
-    .ds-level-outcomes {
-      padding-top: 1.5rem;
-      padding-left: 0;
-      border-top: 1px solid color-mix(in srgb, var(--color-brand-100) 72%, transparent);
-      border-left: 0;
-    }
-
-    .ds-level-meta {
-      grid-column: auto;
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .ds-level-course {
-      width: 100%;
-    }
-
-    .ds-level-watermark {
-      right: 1rem;
-      bottom: 0.05em;
-      font-size: 8rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ds-level-card {
-      transform: none !important;
       transition: none;
     }
   }
 </style>
 
 <script>
-  const initializeLevelStacks = () => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const setupLevelJourney = () => {
     document.querySelectorAll<HTMLOListElement>('[data-level-stack]').forEach((stack) => {
-      const stages = [...stack.querySelectorAll<HTMLElement>('.ds-level-stage')];
+      if (stack.dataset.journeyReady === 'true') return;
+
+      const cards = Array.from(stack.querySelectorAll<HTMLElement>('.ds-level-item'));
+      const topics = Array.from(
+        stack
+          .closest('.ds-journey-layout')
+          ?.querySelectorAll<HTMLAnchorElement>('[data-level-topic]') ?? []
+      );
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      stack.dataset.journeyReady = 'true';
+
+      if (!reduceMotion) {
+        const entranceLine = window.innerHeight * 0.84;
+
+        cards.forEach((card) => {
+          if (card.getBoundingClientRect().top > entranceLine) card.classList.add('is-pending');
+        });
+
+        stack.classList.add('is-motion-ready');
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+
+              entry.target.classList.remove('is-pending');
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -16% 0px', threshold: 0.08 }
+        );
+
+        cards
+          .filter((card) => card.classList.contains('is-pending'))
+          .forEach((card) => observer.observe(card));
+      }
+
       let frame = 0;
-
-      const update = () => {
+      const updateActiveTopic = () => {
         frame = 0;
-        const desktop = window.matchMedia('(min-width: 940px)').matches;
+        const activationLine = Math.max(
+          Number.parseFloat(getComputedStyle(cards[0]).top) + 36,
+          window.innerHeight * 0.42
+        );
         let activeIndex = 0;
-        const geometry = stages.map((stage) => ({
-          rect: stage.getBoundingClientRect(),
-          stickyTop: Number.parseFloat(getComputedStyle(stage).top) || 0,
-        }));
 
-        geometry.forEach(({ rect, stickyTop }, index) => {
-          if (rect.top <= Math.max(stickyTop + 4, window.innerHeight * 0.42)) activeIndex = index;
+        cards.forEach((card, index) => {
+          if (card.getBoundingClientRect().top <= activationLine) activeIndex = index;
         });
 
-        stages.forEach((stage, index) => {
-          const { rect, stickyTop } = geometry[index];
-          let depth = 0;
-          const nextGeometry = geometry[index + 1];
-          if (desktop && !reduceMotion && nextGeometry) {
-            const nextTop = nextGeometry.rect.top;
-            const animationStart = window.innerHeight * 0.72;
-            const animationEnd = stickyTop + 40;
-            depth = Math.min(
-              1,
-              Math.max(0, (animationStart - nextTop) / (animationStart - animationEnd))
-            );
-          }
-
-          stage.style.setProperty('--stack-depth', depth.toFixed(3));
-          stage.classList.toggle('is-stuck', desktop && rect.top <= stickyTop + 1);
-          stage.classList.toggle('is-active', index === activeIndex);
+        topics.forEach((topic, index) => {
+          const isActive = index === activeIndex;
+          topic.classList.toggle('is-active', isActive);
+          if (isActive) topic.setAttribute('aria-current', 'step');
+          else topic.removeAttribute('aria-current');
         });
       };
 
-      const requestUpdate = () => {
-        if (!frame) frame = window.requestAnimationFrame(update);
+      const requestTopicUpdate = () => {
+        if (!frame) frame = window.requestAnimationFrame(updateActiveTopic);
       };
 
-      window.addEventListener('scroll', requestUpdate, { passive: true });
-      window.addEventListener('resize', requestUpdate, { passive: true });
-      update();
+      window.addEventListener('scroll', requestTopicUpdate, { passive: true });
+      window.addEventListener('resize', requestTopicUpdate, { passive: true });
+      updateActiveTopic();
     });
   };
 
-  initializeLevelStacks();
+  setupLevelJourney();
+  document.addEventListener('astro:page-load', setupLevelJourney);
 </script>

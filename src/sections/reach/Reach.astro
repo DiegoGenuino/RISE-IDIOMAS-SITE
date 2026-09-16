@@ -7,7 +7,6 @@ const languages = [
   {
     id: 'english',
     tab: 'Inglês',
-    eyebrow: 'Inglês para a vida real',
     title: 'Fale com o mundo sem ensaiar cada palavra.',
     body: 'Da primeira conversa às grandes oportunidades, você aprende a se expressar com segurança — do seu jeito e no seu ritmo.',
     contexts: [
@@ -20,7 +19,6 @@ const languages = [
   {
     id: 'spanish',
     tab: 'Espanhol',
-    eyebrow: 'Espanhol para novas conexões',
     title: 'Mais perto de pessoas, culturas e possibilidades.',
     body: 'Um espanhol natural e prático para você circular pela América Latina, criar vínculos e aproveitar cada oportunidade.',
     contexts: [
@@ -61,9 +59,9 @@ const languages = [
             data-language-panel={language.id}
             role="tabpanel"
             aria-labelledby={`reach-tab-${language.id}`}
-            hidden={index !== 0}
+            aria-hidden={index !== 0 ? 'true' : 'false'}
+            inert={index !== 0}
           >
-            <p class="ds-reach-eyebrow">{language.eyebrow}</p>
             <h2 id={`reach-title-${language.id}`}>{language.title}</h2>
             <p class="ds-reach-body">{language.body}</p>
 
@@ -135,9 +133,6 @@ const languages = [
     z-index: -3;
     object-fit: cover;
     object-position: 50% 46%;
-    transition:
-      object-position 900ms var(--ease-card),
-      filter 600ms var(--ease);
   }
 
   .ds-reach-shade {
@@ -150,23 +145,6 @@ const languages = [
         rgb(7 27 43 / 0.58) 100%
       ),
       linear-gradient(90deg, rgb(7 27 43 / 0.2), transparent 58%, rgb(7 27 43 / 0.08));
-    transition: background 600ms var(--ease);
-  }
-
-  .ds-reach[data-language='spanish'] .ds-reach-photo {
-    object-position: 49.4% 46%;
-    filter: saturate(1.04) sepia(0.04);
-  }
-
-  .ds-reach[data-language='spanish'] .ds-reach-shade {
-    background:
-      linear-gradient(
-        180deg,
-        rgb(34 24 22 / 0.38) 0%,
-        rgb(23 25 30 / 0.11) 48%,
-        rgb(23 22 24 / 0.56) 100%
-      ),
-      linear-gradient(90deg, rgb(37 30 24 / 0.16), transparent 58%, rgb(37 30 24 / 0.04));
   }
 
   .ds-reach::before,
@@ -206,41 +184,35 @@ const languages = [
     width: 100%;
   }
 
+  /* Os dois painéis reservam espaço na mesma célula, sem saltos de altura. */
   .ds-reach-panel {
     grid-area: 1 / 1;
     width: min(100%, 46rem);
     margin-inline: auto;
     text-align: center;
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 220ms var(--ease),
-      transform 360ms var(--ease-card);
-  }
-
-  .ds-reach-panel[hidden] {
-    display: none;
-  }
-
-  .ds-reach[data-transitioning] .ds-reach-panel {
     opacity: 0;
-    transform: translateY(0.6rem);
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(0.4rem);
+    transition:
+      opacity 180ms var(--ease),
+      transform 220ms var(--ease-card),
+      visibility 0s linear 180ms;
   }
 
-  .ds-reach-eyebrow {
-    margin-bottom: 1rem;
-    font-size: clamp(0.68rem, 0.64rem + 0.2vw, 0.78rem);
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: rgb(255 255 255 / 0.82);
+  .ds-reach-panel[aria-hidden='false'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition-delay: 0s;
   }
 
   .ds-reach-panel h2 {
     max-width: 43rem;
     margin-inline: auto;
     font-size: clamp(2.25rem, 1.35rem + 3.2vw, 4.4rem);
-    font-weight: 620;
+    font-weight: 500;
     line-height: 0.98;
     letter-spacing: -0.045em;
     text-wrap: balance;
@@ -351,7 +323,7 @@ const languages = [
     background: #fff;
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
     transform: translateX(0);
-    transition: transform 420ms var(--ease-card);
+    transition: transform 220ms var(--ease-card);
   }
 
   .ds-reach[data-language='spanish'] .ds-reach-tabs::before {
@@ -389,10 +361,6 @@ const languages = [
       object-position: 64% center;
     }
 
-    .ds-reach[data-language='spanish'] .ds-reach-photo {
-      object-position: 63% center;
-    }
-
     .ds-reach-shade {
       background:
         linear-gradient(
@@ -403,18 +371,6 @@ const languages = [
           rgb(7 27 43 / 0.9) 100%
         ),
         linear-gradient(90deg, rgb(7 27 43 / 0.12), transparent);
-    }
-
-    .ds-reach[data-language='spanish'] .ds-reach-shade {
-      background:
-        linear-gradient(
-          180deg,
-          rgb(34 24 22 / 0.14) 0%,
-          rgb(34 24 22 / 0.2) 34%,
-          rgb(30 24 23 / 0.8) 78%,
-          rgb(30 24 23 / 0.9) 100%
-        ),
-        linear-gradient(90deg, rgb(34 24 22 / 0.1), transparent);
     }
 
     .ds-reach-content {
@@ -467,10 +423,9 @@ const languages = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ds-reach-photo,
-    .ds-reach-shade,
     .ds-reach-panel,
-    .ds-reach-tabs::before {
+    .ds-reach-tabs::before,
+    .ds-reach-tab {
       transition: none;
     }
   }
@@ -484,37 +439,28 @@ const languages = [
     reach.dataset.ready = 'true';
     const tabs = [...reach.querySelectorAll<HTMLButtonElement>('[data-language-tab]')];
     const panels = [...reach.querySelectorAll<HTMLElement>('[data-language-panel]')];
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let transitionTimer = 0;
-
     const selectLanguage = (nextTab: HTMLButtonElement) => {
       const language = nextTab.dataset.languageTab;
       if (!language || nextTab.getAttribute('aria-selected') === 'true') return;
 
-      window.clearTimeout(transitionTimer);
-      if (!prefersReducedMotion) reach.dataset.transitioning = '';
+      // O estado muda no clique; as transições CSS podem ser interrompidas
+      // naturalmente, sem timers ou trocas pendentes que ignorem o último clique.
+      reach.dataset.language = language;
 
-      const swap = () => {
-        reach.dataset.language = language;
+      tabs.forEach((tab) => {
+        const selected = tab === nextTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
 
-        tabs.forEach((tab) => {
-          const selected = tab === nextTab;
-          tab.setAttribute('aria-selected', String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-        });
+      panels.forEach((panel) => {
+        const selected = panel.dataset.languagePanel === language;
+        panel.setAttribute('aria-hidden', String(!selected));
+        panel.inert = !selected;
+      });
 
-        panels.forEach((panel) => {
-          panel.hidden = panel.dataset.languagePanel !== language;
-        });
-
-        const title = reach.querySelector<HTMLElement>(`#reach-title-${language}`);
-        if (title) reach.setAttribute('aria-labelledby', title.id);
-
-        requestAnimationFrame(() => delete reach.dataset.transitioning);
-      };
-
-      if (prefersReducedMotion) swap();
-      else transitionTimer = window.setTimeout(swap, 180);
+      const title = reach.querySelector<HTMLElement>(`#reach-title-${language}`);
+      if (title) reach.setAttribute('aria-labelledby', title.id);
     };
 
     tabs.forEach((tab, index) => {
