@@ -4,14 +4,8 @@ import BentoIcon from '../../components/ui/BentoIcon.astro';
 import { courses } from '../../data/courses';
 import { site } from '../../data/site';
 
-/**
- * Bento grid "O que está incluído".
- *
- * Bento de benefícios com uma anatomia comum: identificação, mensagem e
- * evidência visual. O card escuro ancora a composição; os demais compartilham
- * a mesma superfície, cor de destaque e ritmo de espaçamento.
- */
 const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const slotDigits = [1, 0, 0];
 ---
 
 <section id="incluido" class="ds-bento-section py-20 lg:py-28" aria-labelledby="incluido-titulo">
@@ -23,89 +17,54 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
       id="incluido-titulo"
     />
 
-    <div class="ds-bento" data-spotlight>
-      <!-- ── Tile principal ────────────────────────────────────────────── -->
+    <div class="ds-bento">
       <article class="ds-tile ds-tile--hero ds-dark ds-reveal">
-        <div class="ds-tile-wash" aria-hidden="true"></div>
-        <div class="ds-grain-layer" aria-hidden="true"></div>
-
         <div class="ds-tile-body">
-          <header class="ds-tile-head">
-            <div class="ds-tile-identity ds-tile-identity--dark">
-              <span class="ds-tile-icon"><BentoIcon name="imersao" /></span>
-              <span class="ds-tile-kicker">Imersão total</span>
-            </div>
-            <span class="ds-tile-mark" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-                <path d="M6 2H2v4M10 14h4v-4M14 6V2h-4M2 10v4h4" stroke-linecap="round"></path>
-              </svg>
-            </span>
-          </header>
-
+          <span class="ds-tile-icon"><BentoIcon name="imersao" class="ds-icon--static" /></span>
           <h3 class="ds-hero-title">Aulas conduzidas 100% no idioma, desde a primeira</h3>
           <p class="ds-hero-copy">
             O bloqueio de falar cai porque não existe rota de fuga para o português. A correção
             acontece no momento, dentro da conversa — não numa lista de erros no fim.
           </p>
-
-          <div class="ds-demo" aria-label="Exemplo de correção em contexto">
-            <div class="ds-demo-head">
-              <span>Correção em contexto</span>
-              <span class="ds-demo-status"><i></i> ao vivo</span>
-            </div>
-            <div class="ds-demo-content">
-              <span class="ds-demo-bubble">
-                The staging env is down <s class="ds-demo-strike">since ontem</s>
-              </span>
-              <span class="ds-demo-arrow" aria-hidden="true">↓</span>
-              <span class="ds-demo-fix">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="12"
-                  height="12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M20 6 9 17l-5-5"></path>
-                </svg>
-                since <strong>yesterday</strong>
-              </span>
-            </div>
+          <div class="ds-hero-stat" aria-hidden="true">
+            <span class="ds-hero-stat-value" data-bento-slot>
+              {
+                slotDigits.map((digit) => (
+                  <span class="ds-slot-reel">
+                    <span
+                      class="ds-slot-strip"
+                      data-slot-steps={20 + digit}
+                      style={`--slot-steps: ${20 + digit}`}
+                    >
+                      {Array.from({ length: 21 + digit }, (_, index) => (
+                        <span class="ds-slot-digit">{index % 10}</span>
+                      ))}
+                    </span>
+                  </span>
+                ))
+              }
+              <span class="ds-slot-percent">%</span>
+            </span>
+            <span class="ds-hero-stat-label">no idioma,<br />desde o início.</span>
           </div>
         </div>
       </article>
 
-      <!-- ── Trilha ────────────────────────────────────────────────────── -->
       <article class="ds-tile ds-reveal">
-        <div class="ds-tile-wash" aria-hidden="true"></div>
-
         <div class="ds-tile-body">
-          <header class="ds-tile-head">
-            <div class="ds-tile-identity">
-              <span class="ds-tile-icon"><BentoIcon name="trilha" /></span>
-              <span class="ds-tile-kicker">Progressão</span>
-            </div>
-            <span class="ds-tile-number">01</span>
-          </header>
-
+          <span class="ds-tile-icon"><BentoIcon name="trilha" class="ds-icon--static" /></span>
           <h3 class="ds-tile-title">Do A1 ao C2, sem pular etapas</h3>
           <p class="ds-tile-copy">Uma trilha contínua, com objetivos claros para cada nível.</p>
-
           <ol class="ds-levels" aria-label="Níveis do A1 ao C2">
             {
               levels.map((level, index) => (
-                <li class="flex flex-1 flex-col items-center gap-1.5">
+                <li>
                   <span
-                    class="block w-full"
-                    style={`height:${6 + index * 5}px; background: color-mix(in srgb, var(--color-brand) ${26 + index * 14}%, var(--color-brand-100))`}
+                    class="ds-level-bar"
+                    style={`height:${6 + index * 5}px; background-color: color-mix(in srgb, var(--color-brand) ${26 + index * 14}%, var(--color-brand-100))`}
                     aria-hidden="true"
                   />
-                  <span class="text-ink-muted font-mono text-[0.625rem] font-semibold">
-                    {level}
-                  </span>
+                  <span class="ds-level-label">{level}</span>
                 </li>
               ))
             }
@@ -113,24 +72,14 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
         </div>
       </article>
 
-      <!-- ── Certificação ──────────────────────────────────────────────── -->
       <article class="ds-tile ds-reveal">
-        <div class="ds-tile-wash" aria-hidden="true"></div>
-
         <div class="ds-tile-body">
-          <header class="ds-tile-head">
-            <div class="ds-tile-identity">
-              <span class="ds-tile-icon"><BentoIcon name="certificacao" /></span>
-              <span class="ds-tile-kicker">Certificações</span>
-            </div>
-            <span class="ds-tile-number">02</span>
-          </header>
-
+          <span class="ds-tile-icon"><BentoIcon name="certificacao" class="ds-icon--static" /></span
+          >
           <h3 class="ds-tile-title">Cambridge e Michigan</h3>
           <p class="ds-tile-copy">
             Simulados, técnicas de prova e material didático oficial das certificadoras.
           </p>
-
           <div class="ds-badges">
             {
               ['Cambridge', 'Michigan'].map((badge) => (
@@ -144,22 +93,11 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
         </div>
       </article>
 
-      <!-- ── Idiomas ───────────────────────────────────────────────────── -->
       <article class="ds-tile ds-reveal">
-        <div class="ds-tile-wash" aria-hidden="true"></div>
-
         <div class="ds-tile-body">
-          <header class="ds-tile-head">
-            <div class="ds-tile-identity">
-              <span class="ds-tile-icon"><BentoIcon name="idiomas" /></span>
-              <span class="ds-tile-kicker">Idiomas</span>
-            </div>
-            <span class="ds-tile-number">03</span>
-          </header>
-
+          <span class="ds-tile-icon"><BentoIcon name="idiomas" class="ds-icon--static" /></span>
           <h3 class="ds-tile-title">Três, não só inglês</h3>
           <p class="ds-tile-copy">O mesmo padrão de ensino para objetivos diferentes.</p>
-
           <ul class="ds-language-list">
             {
               site.languages.map((language) => (
@@ -173,22 +111,11 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
         </div>
       </article>
 
-      <!-- ── Programas ─────────────────────────────────────────────────── -->
       <article class="ds-tile ds-reveal">
-        <div class="ds-tile-wash" aria-hidden="true"></div>
-
         <div class="ds-tile-body">
-          <header class="ds-tile-head">
-            <div class="ds-tile-identity">
-              <span class="ds-tile-icon"><BentoIcon name="programas" /></span>
-              <span class="ds-tile-kicker">Programas</span>
-            </div>
-            <span class="ds-tile-number">04</span>
-          </header>
-
+          <span class="ds-tile-icon"><BentoIcon name="programas" class="ds-icon--static" /></span>
           <h3 class="ds-tile-title">Seis trilhas, dos 5 anos ao C-level</h3>
           <p class="ds-tile-copy">Formação direcionada para cada fase e ambição.</p>
-
           <ul class="ds-chip-list">
             {courses.map((course) => <li class="ds-tile-chip">{course.title}</li>)}
           </ul>
@@ -199,174 +126,82 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 </section>
 
 <style>
-  /* Sistema unificado dos cards */
   .ds-bento-section {
-    background:
-      radial-gradient(circle at 50% 45%, rgba(83, 58, 253, 0.035), transparent 34rem),
-      var(--color-surface);
+    background-color: #fff;
   }
 
+  /* Um destaque sólido e quatro blocos abertos, separados por espaço. */
   .ds-bento {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid;
-    border-color: color-mix(in srgb, var(--color-brand-100) 72%, var(--color-neutral-100));
-    background-color: color-mix(in srgb, var(--color-brand-100) 72%, var(--color-neutral-100));
-    box-shadow: var(--shadow-lg);
-  }
-
-  @media (min-width: 640px) {
-    .ds-bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 940px) {
-    .ds-bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: minmax(17rem, auto);
-    }
-
-    .ds-tile--hero {
-      grid-column: span 2;
-      grid-row: span 2;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.2vw, 2rem);
   }
 
   .ds-tile {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: 0;
-    background: var(--color-surface);
-  }
-
-  .ds-tile:not(.ds-tile--hero)::after {
-    position: absolute;
-    inset: 0 auto auto 0;
-    z-index: 2;
-    width: 100%;
-    height: 2px;
-    content: '';
-    background: linear-gradient(90deg, var(--color-brand), var(--color-aqua));
-    opacity: 0.7;
-  }
-
-  .ds-tile .ds-tile-wash {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    opacity: 0.82;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(83, 58, 253, 0.09), transparent 44%),
-      linear-gradient(150deg, rgba(248, 250, 253, 0.82), rgba(255, 255, 255, 0) 52%);
-    transform: none;
-    transition: opacity var(--dur-slow) var(--ease-card);
-  }
-
-  .ds-tile--hero .ds-tile-wash {
-    opacity: 1;
-    background:
-      radial-gradient(circle at 4% 0%, rgba(102, 94, 253, 0.7), transparent 34%),
-      radial-gradient(circle at 100% 100%, rgba(114, 50, 241, 0.62), transparent 34%),
-      linear-gradient(145deg, #171a50 0%, #101735 55%, #19184d 100%);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: transparent;
+    color: var(--color-ink);
   }
 
   .ds-tile-body {
-    position: relative;
-    z-index: 1;
     display: flex;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
-    padding: clamp(1.5rem, 2vw, 1.9rem);
+    padding: 1.75rem 0;
+  }
+
+  .ds-tile--hero {
+    background-color: #533afd;
+    color: #fff;
   }
 
   .ds-tile--hero .ds-tile-body {
-    padding: clamp(1.75rem, 3vw, 2.4rem);
-  }
-
-  .ds-tile-head,
-  .ds-tile-identity {
-    display: flex;
-    align-items: center;
-  }
-
-  .ds-tile-head {
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .ds-tile-identity {
-    min-width: 0;
-    gap: 0.75rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
   }
 
   .ds-tile-icon {
     display: grid;
-    flex: 0 0 auto;
     width: 2.5rem;
     height: 2.5rem;
+    flex: 0 0 auto;
     place-items: center;
+    border: 1px solid #e7e2ff;
+    background-color: #f6f4ff;
     color: var(--color-brand);
-    background: var(--color-brand-25);
-    box-shadow: inset 0 0 0 1px var(--color-brand-100);
-    transition:
-      color var(--dur-fast) var(--ease),
-      background-color var(--dur-fast) var(--ease);
   }
 
-  .ds-tile-identity--dark .ds-tile-icon {
-    color: var(--color-aqua);
-    background: rgba(69, 209, 255, 0.08);
-    box-shadow: inset 0 0 0 1px rgba(69, 209, 255, 0.22);
-  }
-
-  .ds-tile-kicker,
-  .ds-tile-number {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-
-  .ds-tile-kicker {
-    color: var(--color-neutral-600);
-  }
-
-  .ds-tile-number {
-    color: var(--color-neutral-300);
-  }
-
-  .ds-tile-identity--dark .ds-tile-kicker {
-    color: rgba(224, 234, 255, 0.72);
+  .ds-tile--hero .ds-tile-icon {
+    border-color: rgb(255 255 255 / 0.18);
+    background-color: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.85);
   }
 
   .ds-tile-title {
     margin-top: 1.5rem;
     font-size: 1.0625rem;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.3;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
   }
 
   .ds-tile-copy {
-    max-width: 25rem;
     margin-top: 0.65rem;
     font-size: 0.8125rem;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--color-ink-soft);
   }
 
   .ds-hero-title {
     max-width: 28rem;
-    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
     font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-    font-weight: 650;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
     color: #fff;
   }
 
@@ -375,110 +210,65 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     margin-top: 1rem;
     font-size: 0.875rem;
     line-height: 1.65;
-    color: var(--color-abyss-ink);
+    color: rgb(255 255 255 / 0.8);
   }
 
-  .ds-tile-mark {
-    display: grid;
-    flex: 0 0 auto;
-    width: 1.9rem;
-    height: 1.9rem;
-    place-items: center;
-    color: rgba(255, 255, 255, 0.58);
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-    transition:
-      color var(--dur-fast) var(--ease),
-      background-color var(--dur-fast) var(--ease);
-  }
-
-  .ds-tile-mark svg {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
-
-  .ds-demo {
-    display: block;
+  .ds-tile--hero .ds-hero-stat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.5rem;
     margin-top: auto;
-    padding-top: 2rem;
+    padding-top: clamp(2rem, 3vw, 3rem);
+    padding-bottom: 0.25rem;
   }
 
-  .ds-demo-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 0;
-    background: rgba(5, 11, 36, 0.28);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(223, 232, 255, 0.62);
-  }
-
-  .ds-demo-status {
+  .ds-tile--hero .ds-hero-stat-value {
     display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: #dff7b4;
+    flex: 0 0 auto;
+    font-size: clamp(4rem, 7.5vw, 7rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+    color: #fff;
   }
 
-  .ds-demo-status i,
-  .ds-tile-badge i {
-    width: 0.35rem;
-    height: 0.35rem;
-    border-radius: 999px;
-    background: currentColor;
+  .ds-slot-reel {
+    display: block;
+    width: 0.62em;
+    height: 1.05em;
+    overflow: hidden;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-align: center;
   }
 
-  .ds-demo-content {
+  .ds-slot-strip {
     display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.85rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(7, 13, 41, 0.44);
+    flex-direction: column;
+    transform: translateY(calc(var(--slot-steps) * -1.05em));
   }
 
-  .ds-demo-bubble,
-  .ds-demo-fix {
-    margin-left: 0;
-    padding: 0.45rem 0.65rem;
-    font-size: 0.72rem;
+  .ds-slot-digit {
+    display: block;
+    height: 1.05em;
+    flex: 0 0 1.05em;
+    line-height: 1.05;
   }
 
-  .ds-demo-bubble {
-    color: #eef0ff;
-    background: rgba(102, 94, 253, 0.2);
-    box-shadow: inset 0 0 0 1px rgba(154, 154, 254, 0.28);
+  .ds-slot-percent {
+    display: block;
+    margin-left: 0.02em;
   }
 
-  .ds-demo-strike {
-    color: rgba(255, 255, 255, 0.48);
-    text-decoration-color: var(--color-ruby);
-    text-decoration-thickness: 1.5px;
-  }
-
-  .ds-demo-arrow {
-    color: rgba(255, 255, 255, 0.36);
-    transform: rotate(-90deg);
-  }
-
-  .ds-demo-fix {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    color: var(--color-lime);
-    background: rgba(180, 244, 97, 0.1);
-    box-shadow: inset 0 0 0 1px rgba(180, 244, 97, 0.24);
-  }
-
-  .ds-demo-fix strong {
-    color: #e8ffc8;
+  .ds-tile--hero .ds-hero-stat-label {
+    display: block;
+    padding-bottom: 0.15rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.8);
   }
 
   .ds-levels,
@@ -487,12 +277,33 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   .ds-chip-list {
     margin-top: auto;
     padding-top: 1.5rem;
+    list-style: none;
   }
 
   .ds-levels {
     display: flex;
     align-items: flex-end;
     gap: 0.3rem;
+  }
+
+  .ds-levels li {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .ds-level-bar {
+    display: block;
+    width: 100%;
+  }
+
+  .ds-level-label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-muted);
   }
 
   .ds-badges {
@@ -505,8 +316,7 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     align-items: center;
     gap: 0.55rem;
     padding: 0.55rem 0.7rem;
-    background: var(--color-surface-alt);
-    box-shadow: inset 0 0 0 1px var(--color-neutral-50);
+    border: 1px solid #e6e9ef;
     font-family: var(--font-mono);
     font-size: 0.65rem;
     font-weight: 600;
@@ -515,12 +325,10 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   }
 
   .ds-tile-badge i {
-    color: var(--color-brand-500);
-  }
-
-  .ds-language-list {
-    display: grid;
-    gap: 0;
+    width: 0.35rem;
+    height: 0.35rem;
+    flex: 0 0 auto;
+    background-color: var(--color-brand);
   }
 
   .ds-language-list li {
@@ -528,7 +336,7 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     align-items: center;
     justify-content: space-between;
     padding: 0.45rem 0;
-    border-bottom: 1px solid var(--color-neutral-50);
+    border-bottom: 1px solid #e6e9ef;
     font-size: 0.78rem;
     color: var(--color-ink-soft);
   }
@@ -540,9 +348,8 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   .ds-language-code {
     font-family: var(--font-mono);
     font-size: 0.6rem;
-    font-weight: 600;
     letter-spacing: 0.08em;
-    color: var(--color-brand-500);
+    color: var(--color-brand-700);
   }
 
   .ds-chip-list {
@@ -553,40 +360,37 @@ const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
   .ds-tile-chip {
     padding: 0.35rem 0.55rem;
-    background: var(--color-surface-alt);
-    box-shadow: inset 0 0 0 1px var(--color-neutral-50);
+    border: 1px solid #e6e9ef;
+    background-color: #f8f9fc;
     font-size: 0.68rem;
-    font-weight: 550;
+    font-weight: 500;
     line-height: 1.25;
     color: var(--color-brand-800);
   }
 
-  @media (hover: hover) {
-    .ds-tile:not(.ds-tile--hero):hover .ds-tile-wash {
-      opacity: 1;
-      transform: none;
+  @media (min-width: 640px) {
+    .ds-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .ds-tile:not(.ds-tile--hero):hover .ds-tile-icon {
-      color: #fff;
-      background: var(--color-brand);
+    .ds-tile-body {
+      padding: 1.75rem;
     }
 
-    .ds-tile--hero:hover .ds-tile-mark {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
+    .ds-tile--hero {
+      grid-column: span 2;
+      min-height: 22rem;
     }
   }
 
-  @media (max-width: 639px) {
-    .ds-demo-content {
-      align-items: flex-start;
-      flex-direction: column;
+  @media (min-width: 940px) {
+    .ds-bento {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(17rem, auto);
     }
 
-    .ds-demo-arrow {
-      margin-left: 0.75rem;
-      transform: none;
+    .ds-tile--hero {
+      grid-row: span 2;
     }
   }
 </style>

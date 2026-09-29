@@ -28,7 +28,8 @@ export async function initGlobe(): Promise<void> {
     canvas.dataset.globeError = 'true';
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // 1.5 preserva nitidez sem quadruplicar o custo do canvas em telas DPR 2+.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const brand = new Color(
     getComputedStyle(canvas).getPropertyValue('--color-brand-600').trim() || '#533afd'
   );
@@ -153,6 +154,7 @@ export async function initGlobe(): Promise<void> {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let visible = true;
   let previous = 0;
+  const frameInterval = 1000 / 30;
   let pointerId: number | null = null;
   let lastMoveTime = 0;
   const cruiseSpeed = 0.24;
@@ -275,9 +277,16 @@ export async function initGlobe(): Promise<void> {
   });
   visibility.observe(canvas);
   renderer.setAnimationLoop((time) => {
+    if (!visible || document.hidden || motion.matches) {
+      previous = time;
+      return;
+    }
+
+    // A rotação automática não precisa ocupar a GPU a 60/120 FPS. Durante o
+    // arraste, os pointer events continuam a renderizar imediatamente.
+    if (previous && time - previous < frameInterval) return;
     const delta = previous ? Math.min((time - previous) / 1000, 0.05) : 0;
     previous = time;
-    if (!visible || document.hidden || motion.matches) return;
     crtTime.value = time / 1000;
     if (pointerId === null) {
       const speed = Math.max(velocity.length(), cruiseSpeed);

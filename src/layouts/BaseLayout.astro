@@ -76,6 +76,11 @@ import monoLatin from '@fontsource-variable/source-code-pro/files/source-code-pr
       (function () {
         const root = document.documentElement;
 
+        // Executa antes de o <body> ser analisado: elementos animados já
+        // nascem no estado oculto e nunca chegam a ser pintados sem estilo.
+        root.classList.remove('no-js');
+        root.classList.add('js');
+
         try {
           const stored = localStorage.getItem('rise:audience');
           if (stored === 'tech' || stored === 'young') {
@@ -86,6 +91,15 @@ import monoLatin from '@fontsource-variable/source-code-pro/files/source-code-pr
         }
       })();
     </script>
+
+    <noscript>
+      <style is:inline>
+        [data-split] {
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+      </style>
+    </noscript>
 
     <slot name="head" />
   </head>

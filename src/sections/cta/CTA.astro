@@ -2,17 +2,6 @@
 import Button from '../../components/ui/Button.astro';
 import { ctaLinks, site, whatsappLink } from '../../data/site';
 
-/**
- * CTA final com mapa.
- *
- * O embed usa `maps.google.com/maps?q=…&output=embed`, que funciona sem chave
- * de API e resolve para a ficha real da escola (R. Francisca de Paula, 972).
- * Se um dia a busca deixar de acertar, trocar a `src` pelo código que o Google
- * Business Profile dá em Partilhar → Incorporar um mapa.
- *
- * O iframe é `loading="lazy"`: nada do Google é pedido enquanto o visitante
- * está no topo da página.
- */
 const mapQuery = encodeURIComponent('Rise Idiomas, Vila Carrão, São Paulo, SP');
 const mapSrc = `https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed&hl=pt-BR`;
 
@@ -32,46 +21,36 @@ const steps = [
 ];
 ---
 
-<section id="contato" class="ds-dark bg-abyss relative overflow-hidden text-white">
-  <div
-    class="ds-dots ds-dots-dark ds-dots-dense ds-dots-fade pointer-events-none absolute inset-0 opacity-55"
-    style="--dot-origin: 76% 52%;"
-    aria-hidden="true"
-  >
-  </div>
-  <div class="ds-grain-layer" aria-hidden="true"></div>
+<section id="contato" class="ds-cta ds-dark" aria-labelledby="cta-title">
+  <div class="ds-shell ds-cta-layout">
+    <div class="ds-cta-copy ds-reveal">
+      <h2 id="cta-title" data-split>Localização</h2>
 
-  <div class="ds-shell ds-grid relative items-stretch py-20 lg:py-28">
-    <!-- ── Chamada ───────────────────────────────────────────────────── -->
-    <div class="ds-reveal col-span-full flex flex-col lg:col-span-6">
-      <h2 data-split class="text-display mt-4 max-w-xl font-semibold text-white">
-        Preparado para dar um salto na sua carreira?
-      </h2>
-
-      <!-- Três passos: tira do CTA o ar de botão solto e diz o que acontece
-           depois do clique. -->
       <ol class="ds-cta-steps">
         {
           steps.map((step, index) => (
             <li class="ds-cta-step">
               <span class="ds-cta-num">{String(index + 1).padStart(2, '0')}</span>
               <div>
-                <p class="text-[0.9375rem] font-semibold text-white">{step.label}</p>
-                <p class="text-abyss-ink mt-1 text-[0.8125rem] leading-relaxed">{step.detail}</p>
+                <p class="ds-cta-step-title">{step.label}</p>
+                <p class="ds-cta-step-detail">{step.detail}</p>
               </div>
             </li>
           ))
         }
       </ol>
 
-      <div class="mt-9 flex flex-wrap gap-3">
-        <Button href={ctaLinks.english} size="lg">Interesse em Inglês</Button>
-        <Button href={ctaLinks.spanish} variant="onDark" size="lg">Interesse em Espanhol</Button>
+      <div class="ds-cta-actions">
+        <Button href={ctaLinks.english} size="lg" class="ds-cta-primary">
+          Interesse em Inglês
+        </Button>
+        <Button href={ctaLinks.spanish} variant="onDark" size="lg" class="ds-cta-secondary">
+          Interesse em Espanhol
+        </Button>
       </div>
     </div>
 
-    <!-- ── Mapa e visita ─────────────────────────────────────────────── -->
-    <div class="ds-reveal col-span-full lg:col-span-6">
+    <div class="ds-place-wrap ds-reveal">
       <div class="ds-place">
         <div class="ds-map">
           <iframe
@@ -99,33 +78,34 @@ const steps = [
         </div>
 
         <div class="ds-place-body">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-lg font-semibold text-white">{site.address}</p>
-            </div>
+          <div class="ds-place-header">
+            <p class="ds-place-address">{site.address}</p>
             <span class="ds-place-open">
               <span class="ds-place-dot" aria-hidden="true"></span>
               Presencial
             </span>
           </div>
 
-          <dl class="border-abyss-line/60 mt-5 flex flex-col gap-2.5 border-t pt-5">
+          <dl class="ds-place-hours">
             {
               site.hours.map((entry) => (
-                <div class="flex items-center justify-between gap-4">
-                  <dt class="text-abyss-ink text-sm">{entry.days}</dt>
-                  <dd class="font-mono text-sm font-semibold text-white">{entry.time}</dd>
+                <div class="ds-place-hour">
+                  <dt>{entry.days}</dt>
+                  <dd>{entry.time}</dd>
                 </div>
               ))
             }
           </dl>
 
-          <div class="mt-auto flex flex-wrap gap-2 pt-6">
-            <Button href={site.mapsUrl} variant="onDark" size="sm">Como chegar</Button>
+          <div class="ds-place-actions">
+            <Button href={site.mapsUrl} variant="onDark" size="sm" class="ds-place-button">
+              Como chegar
+            </Button>
             <Button
               href={whatsappLink('Olá, vim pelo site e quero agendar uma visita à escola.')}
               variant="onDark"
               size="sm"
+              class="ds-place-button"
             >
               Agendar uma visita
             </Button>
@@ -137,55 +117,105 @@ const steps = [
 </section>
 
 <style>
-  .ds-grid {
-    row-gap: 3rem;
+  .ds-cta {
+    background: #0e0f29;
+    color: #fff;
   }
 
-  /* ── Passos ─────────────────────────────────────────────────────────── */
+  .ds-cta-layout {
+    display: grid;
+    align-items: center;
+    gap: clamp(3rem, 7vw, 6rem);
+    padding-block: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .ds-cta-copy {
+    min-width: 0;
+  }
+
+  .ds-cta-copy h2 {
+    max-width: 11ch;
+    color: #fff;
+    font-size: clamp(2.5rem, 1.7rem + 2.7vw, 4rem);
+    font-weight: 630;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
   .ds-cta-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 2.5rem;
+    margin-top: 2.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
     list-style: none;
   }
 
   .ds-cta-step {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    align-items: start;
     gap: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-abyss-line) 60%, transparent);
-  }
-
-  .ds-cta-step:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    padding-block: 1.25rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
   }
 
   .ds-cta-num {
-    flex: 0 0 auto;
     padding-top: 0.15rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.7rem;
+    font-weight: 650;
     color: var(--color-aqua);
   }
 
-  /* ── Cartão do lugar ────────────────────────────────────────────────── */
-  .ds-place {
+  .ds-cta-step-title {
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .ds-cta-step-detail {
+    margin-top: 0.3rem;
+    color: var(--color-abyss-ink);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .ds-cta-actions {
     display: flex;
-    height: 100%;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .ds-cta-actions :global(.ds-cta-primary),
+  .ds-cta-actions :global(.ds-cta-secondary) {
+    min-width: 11.5rem;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .ds-cta-actions :global(.ds-cta-primary) {
+    background: var(--color-brand);
+  }
+
+  .ds-cta-actions :global(.ds-cta-secondary) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.38);
+  }
+
+  .ds-place-wrap {
+    min-width: 0;
+  }
+
+  .ds-place {
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-abyss-line) 80%, transparent);
+    border-radius: var(--radius-lg);
+    background: #fff;
   }
 
   .ds-map {
     position: relative;
-    aspect-ratio: 16 / 10;
-    background-color: var(--color-abyss-mid);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-neutral-50);
   }
 
   .ds-map iframe {
@@ -193,8 +223,6 @@ const steps = [
     width: 100%;
     height: 100%;
     border: 0;
-    /* Mantém o mapa integrado à seção escura sem apagar ruas e rótulos. */
-    filter: grayscale(0.35) contrast(1.04) brightness(0.88) saturate(0.88);
   }
 
   .ds-map-open {
@@ -204,26 +232,31 @@ const steps = [
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.4rem 0.7rem;
-    background-color: color-mix(in srgb, var(--color-abyss-deep) 88%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-abyss-line) 90%, transparent);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    font-size: 0.75rem;
-    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--color-abyss-deep);
     color: #fff;
-    transition: background-color var(--dur-fast) var(--ease);
-  }
-
-  .ds-map-open:hover {
-    background-color: var(--color-brand);
+    font-size: 0.72rem;
+    font-weight: 650;
   }
 
   .ds-place-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
     padding: 1.5rem;
+    color: var(--color-ink);
+  }
+
+  .ds-place-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ds-place-address {
+    color: var(--color-ink);
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   .ds-place-open {
@@ -231,20 +264,138 @@ const steps = [
     flex: 0 0 auto;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.3rem 0.6rem;
-    background-color: rgba(180, 244, 97, 0.12);
-    box-shadow: inset 0 0 0 1px rgba(180, 244, 97, 0.3);
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: #edf9df;
+    color: #416d13;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 600;
+    font-size: 0.62rem;
+    font-weight: 650;
     letter-spacing: 0.04em;
-    color: var(--color-lime);
   }
 
   .ds-place-dot {
-    width: 6px;
-    height: 6px;
+    width: 0.4rem;
+    height: 0.4rem;
     border-radius: 50%;
-    background-color: var(--color-lime);
+    background: #69a927;
+  }
+
+  .ds-place-hours {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-neutral-100);
+  }
+
+  .ds-place-hour {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ds-place-hour dt {
+    color: var(--color-ink-soft);
+    font-size: 0.82rem;
+  }
+
+  .ds-place-hour dd {
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .ds-place-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .ds-place-actions :global(.ds-place-button) {
+    border-radius: var(--radius-md);
+    background: var(--color-neutral-50);
+    box-shadow: none;
+    color: var(--color-ink);
+  }
+
+  @media (hover: hover) {
+    .ds-cta-actions :global(.ds-cta-primary:hover) {
+      background: var(--color-brand-strong);
+    }
+
+    .ds-cta-actions :global(.ds-cta-secondary:hover) {
+      background: rgb(255 255 255 / 0.1);
+    }
+
+    .ds-map-open:hover {
+      background: var(--color-brand);
+    }
+
+    .ds-place-actions :global(.ds-place-button:hover) {
+      background: var(--color-neutral-100);
+    }
+  }
+
+  @media (min-width: 940px) {
+    .ds-cta-layout {
+      grid-template-columns: minmax(0, 0.92fr) minmax(29rem, 1.08fr);
+    }
+  }
+
+  @media (max-width: 939px) {
+    .ds-cta-layout {
+      width: min(100%, 50rem);
+    }
+
+    .ds-cta-copy h2 {
+      max-width: 14ch;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .ds-cta-layout {
+      gap: 3.5rem;
+      padding-block: 3.5rem;
+    }
+
+    .ds-cta-copy h2 {
+      max-width: 12ch;
+      font-size: clamp(2.25rem, 10vw, 3rem);
+    }
+
+    .ds-cta-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .ds-cta-actions :global(.ds-cta-primary),
+    .ds-cta-actions :global(.ds-cta-secondary) {
+      width: 100%;
+    }
+
+    .ds-map {
+      aspect-ratio: 4 / 3;
+    }
+
+    .ds-place-body {
+      padding: 1.25rem;
+    }
+
+    .ds-place-header {
+      flex-direction: column;
+    }
+
+    .ds-place-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .ds-place-actions :global(.ds-place-button) {
+      width: 100%;
+    }
   }
 </style>

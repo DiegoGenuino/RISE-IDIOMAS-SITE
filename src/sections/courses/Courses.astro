@@ -40,7 +40,7 @@ function levelSpan(meta: string): [number, number] | null {
       </Button>
     </div>
 
-    <ul class="ds-course-grid" data-spotlight>
+    <ul class="ds-course-grid">
       {
         courses.map((course, index) => {
           const span = levelSpan(course.meta);
@@ -50,13 +50,9 @@ function levelSpan(meta: string): [number, number] | null {
               data-aud={audienceAttr(course.audiences)}
               style={`--reveal-i:${index}`}
             >
-              <article class="ds-card ds-course group" data-grad={index % 4}>
-                <span class="ds-spotlight" aria-hidden="true" />
-                <span class="ds-course-wash" aria-hidden="true" />
-
+              <article class="ds-course group">
                 <div class="ds-course-body">
                   <header class="ds-course-head">
-                    <span class="ds-course-num">{String(index + 1).padStart(2, '0')}</span>
                     <span class="ds-course-meta">{course.meta}</span>
                   </header>
 
@@ -156,13 +152,10 @@ function levelSpan(meta: string): [number, number] | null {
 }
 
 <style>
-  /* Fio único entre cartões em vez de um vão: a grelha lê-se como uma tabela
-     de programas, e não como seis objetos soltos. O fio é desenhado por
-     cartão, e não como fundo da grelha — o seletor de perfil esconde dois
-     cartões, e um fundo deixaria blocos de cor nas células vazias. */
+  /* Superfícies sólidas e divisões neutras, sem gradientes decorativos. */
   .ds-course-grid {
     display: grid;
-    gap: 0;
+    gap: 1rem;
     list-style: none;
   }
 
@@ -182,76 +175,26 @@ function levelSpan(meta: string): [number, number] | null {
     display: flex;
   }
 
-  /* Cantos vivos, como na Stripe. O material e o hover continuam a vir de
-     .ds-card — aqui só se corrige o raio e o preenchimento. */
   .ds-course {
     position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
+    border: 1px solid #dfe3e8;
     border-radius: 0;
-    box-shadow: inset 0 0 0 1px var(--color-brand-100);
+    background-color: #fff;
+    box-shadow: none;
     overflow: hidden;
-  }
-
-  .ds-course::before {
-    border-radius: 0;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
   }
 
   @media (hover: hover) {
     .ds-course:hover {
       transform: none;
-      /* Sobe acima dos vizinhos para a borda em gradiente não ser cortada
-         pelo fio da grelha. */
-      z-index: 1;
-      box-shadow:
-        inset 0 0 0 1px transparent,
-        var(--shadow-lg);
-    }
-  }
-
-  /* Lavado de gradiente a entrar por um canto diferente em cada cartão — a
-     mesma família do bento, sem repetir o mesmo enfeite seis vezes. */
-  .ds-course-wash {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.55;
-    transition: opacity var(--dur-slow) var(--ease-card);
-  }
-
-  .ds-course[data-grad='0'] .ds-course-wash {
-    background: radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in srgb, var(--color-brand) 9%, transparent),
-      transparent 62%
-    );
-  }
-  .ds-course[data-grad='1'] .ds-course-wash {
-    background: radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in srgb, var(--color-aqua) 16%, transparent),
-      transparent 62%
-    );
-  }
-  .ds-course[data-grad='2'] .ds-course-wash {
-    background: radial-gradient(
-      120% 90% at 100% 100%,
-      color-mix(in srgb, var(--color-magenta) 10%, transparent),
-      transparent 62%
-    );
-  }
-  .ds-course[data-grad='3'] .ds-course-wash {
-    background: radial-gradient(
-      120% 90% at 0% 100%,
-      color-mix(in srgb, var(--color-brand-400) 14%, transparent),
-      transparent 62%
-    );
-  }
-
-  @media (hover: hover) {
-    .ds-course:hover .ds-course-wash {
-      opacity: 1;
+      background-color: #f7f8fa;
+      border-color: #b8bec9;
     }
   }
 
@@ -266,17 +209,10 @@ function levelSpan(meta: string): [number, number] | null {
   .ds-course-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 0.75rem;
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--color-brand-100);
-  }
-
-  .ds-course-num {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-brand-300);
+    border-bottom: 1px solid #e5e7eb;
   }
 
   .ds-course-meta {
@@ -299,7 +235,7 @@ function levelSpan(meta: string): [number, number] | null {
     margin-top: 0.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-brand);
+    color: var(--color-ink-soft);
   }
 
   .ds-course-desc {
@@ -331,18 +267,12 @@ function levelSpan(meta: string): [number, number] | null {
   .ds-course-bar {
     display: block;
     height: 3px;
-    background-color: var(--color-brand-100);
+    background-color: #e2e6ed;
     transition: background-color var(--dur-slow) var(--ease-card);
   }
 
   .ds-course-step[data-on='true'] .ds-course-bar {
-    background-color: var(--color-brand-300);
-  }
-
-  @media (hover: hover) {
-    .ds-course:hover .ds-course-step[data-on='true'] .ds-course-bar {
-      background-color: var(--color-brand);
-    }
+    background-color: var(--color-brand);
   }
 
   .ds-course-cefr {
@@ -353,7 +283,7 @@ function levelSpan(meta: string): [number, number] | null {
   }
 
   .ds-course-step[data-on='true'] .ds-course-cefr {
-    color: var(--color-brand-800);
+    color: var(--color-ink);
   }
 
   /* ── Chamada ────────────────────────────────────────────────────────── */

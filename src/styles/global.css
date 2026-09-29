@@ -242,6 +242,21 @@
     background-color: var(--color-neutral-50);
   }
 
+  /* No mobile, oculta apenas a barra: a rolagem por toque continua ativa. */
+  @media (max-width: 639px) {
+    html,
+    body {
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  }
+
   html.lenis,
   html.lenis body {
     height: auto;
@@ -543,7 +558,7 @@
    REVELAÇÃO DE TÍTULOS (GSAP SplitText)
 
    Os títulos nascem invisíveis e é o GSAP que os levanta, ao marcar
-   `data-split-done` no momento em que parte o texto em caracteres. Como o
+   `data-split-done` no momento em que parte o texto em palavras. Como o
    estado inicial vive aqui, no CSS, o título nunca chega a ser pintado antes
    da animação — não há o lampejo do texto inteiro a aparecer e a desaparecer.
 
@@ -551,13 +566,14 @@
    a reserva de altura é feita na mesma e o CLS fica em zero.
 
    As três guardas estão no próprio seletor, sem depender de JS:
-     :not(.no-js)                → sem JS, o título aparece normalmente
+     .js                         → definida no <head>, antes do primeiro paint
      @media (no-preference)      → com movimento reduzido, idem
      :not(.ds-split-off)         → o TS liga isto se o GSAP não carregar
    ═════════════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.no-js):not(.ds-split-off) [data-split]:not([data-split-done]) {
+  html.js:not(.ds-split-off) [data-split]:not([data-split-done]) {
     visibility: hidden;
+    opacity: 0;
   }
 }
 

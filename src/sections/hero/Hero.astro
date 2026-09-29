@@ -115,25 +115,22 @@ const trust = ['Aulas 100% no idioma', 'Cambridge & Michigan', 'Vila Carrão, S�
     background: linear-gradient(180deg, var(--color-brand-25) 0%, var(--color-surface) 62%);
   }
 
-  /* Entrada escalonada. Só transform e opacity. */
-  .ds-hero-copy > * {
-    animation: ds-hero-in var(--dur-slow) var(--ease-card) both;
+  /* Os complementos entram uma única vez por CSS. O GSAP anima somente o
+     título, evitando duas timelines concorrentes sobre opacity/transform. */
+  .ds-hero-copy > [data-split-follow] {
+    animation: ds-hero-in 620ms var(--ease-card) both;
   }
 
-  .ds-hero-copy > *:nth-child(1) {
-    animation-delay: 40ms;
+  .ds-hero-copy > p[data-split-follow] {
+    animation-delay: 100ms;
   }
-  .ds-hero-copy > *:nth-child(2) {
-    animation-delay: 110ms;
+
+  .ds-hero-copy > div[data-split-follow] {
+    animation-delay: 170ms;
   }
-  .ds-hero-copy > *:nth-child(3) {
-    animation-delay: 180ms;
-  }
-  .ds-hero-copy > *:nth-child(4) {
-    animation-delay: 250ms;
-  }
-  .ds-hero-copy > *:nth-child(5) {
-    animation-delay: 320ms;
+
+  .ds-hero-copy > ul[data-split-follow] {
+    animation-delay: 240ms;
   }
 
   .ds-hero-object {
@@ -191,7 +188,7 @@ const trust = ['Aulas 100% no idioma', 'Cambridge & Michigan', 'Vila Carrão, S�
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ds-hero-copy > *,
+    .ds-hero-copy > [data-split-follow],
     .ds-hero-object {
       animation: none;
     }

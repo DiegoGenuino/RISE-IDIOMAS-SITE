@@ -77,6 +77,16 @@ const { name, class: className = '' } = Astro.props;
     overflow: visible;
   }
 
+  /* Variante estática para composições que pedem menos movimento. */
+  .ds-icon--static svg * {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .ds-icon--static .tile {
+    opacity: 0.75;
+  }
+
   /* ── Imersão: anéis que pulsam para fora ───────────────────────────── */
   .ring {
     transform-origin: center;

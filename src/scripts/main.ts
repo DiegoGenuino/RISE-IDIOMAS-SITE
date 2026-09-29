@@ -1,15 +1,29 @@
 import { initAudience } from './audience';
 import { initBurst } from './burst';
+import { initBentoSlot } from './bentoSlot';
 import { initMethodology } from './methodology';
 import { initModals } from './modals';
 import { initNav } from './nav';
-import { initGlobe } from './globe';
 import { initPricing } from './pricing';
 import { initReveal } from './reveal';
 import { initQuotes } from './quotes';
 import { initSpotlight } from './spotlight';
 import { initTextReveal } from './textReveal';
 import { initSmoothScroll } from './smoothScroll';
+
+function initGlobeWhenIdle(): void {
+  const start = () => {
+    // Three.js e o modelo 3D ficam fora do bundle crítico da Hero.
+    void import('./globe').then(({ initGlobe }) => initGlobe()).catch(() => undefined);
+  };
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(start, { timeout: 1200 });
+    return;
+  }
+
+  window.setTimeout(start, 650);
+}
 
 /**
  * Ponto de entrada da home.
@@ -19,12 +33,10 @@ import { initSmoothScroll } from './smoothScroll';
  * altera alturas e o observer precisa das medidas finais).
  */
 export function initHome(): void {
-  document.documentElement.classList.remove('no-js');
-
   initAudience();
   initSmoothScroll();
   initNav();
-  void initGlobe();
+  initGlobeWhenIdle();
   initModals();
   initPricing();
   initSpotlight();
@@ -32,5 +44,6 @@ export function initHome(): void {
   initQuotes();
   initBurst();
   initReveal();
+  initBentoSlot();
   void initTextReveal();
 }
