@@ -323,30 +323,6 @@ const totalCountFormatted = String(posts.length).padStart(3, '0');
         Nenhum post encontrado para os filtros selecionados.
       </p>
 
-      <section class="nl-strip" aria-label="Inscrição em newsletter">
-        <div class="nl-left">
-          <div class="nl-signal" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div class="nl-hl">
-            Conteúdo direto<br />no seu <span class="a">e-mail.</span>
-          </div>
-        </div>
-        <div class="nl-vr" aria-hidden="true"></div>
-        <form class="nl-right" id="newsletter-form">
-          <input
-            class="nl-input"
-            type="email"
-            name="email"
-            placeholder="riseidiomas@email.com"
-            aria-label="Seu e-mail"
-            required
-          />
-          <button class="nl-btn" type="submit" id="newsletter-submit"
-            ><span>Inscrever-se</span></button
-          >
-        </form>
-      </section>
       <!-- Pop up de feedback -->
       <div id="nl-popup" class="animate-slideup fixed right-8 bottom-8 z-50 hidden">
         <div
@@ -613,13 +589,11 @@ const totalCountFormatted = String(posts.length).padStart(3, '0');
     line-height: 0.84;
     white-space: nowrap;
   }
-  .ph-hl .em,
-  .nl-hl .a {
+  .ph-hl .em {
     color: var(--color-brand);
   }
   .ph-vr,
-  .feat-vr,
-  .nl-vr {
+  .feat-vr {
     display: none;
   }
   .ph-right {
@@ -845,102 +819,14 @@ const totalCountFormatted = String(posts.length).padStart(3, '0');
     line-height: 1.7;
     max-width: 48rem;
   }
-  .nl-strip {
-    margin-block: 4rem;
-    padding: 2.5rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    align-items: center;
-    border-radius: var(--radius-lg);
-    background: var(--color-brand-25);
-    border: 1px solid var(--color-brand-wash);
-  }
-  .nl-signal {
-    display: flex;
-    height: 1rem;
-    align-items: flex-end;
-    gap: 0.25rem;
-    margin-bottom: 1rem;
-  }
-  .nl-signal span {
-    width: 0.25rem;
-    border-radius: 999px;
-    background: var(--color-brand);
-    animation: nl-signal-wave 1.8s var(--ease-inout) infinite alternate;
-  }
-  .nl-signal span:nth-child(1) {
-    height: 35%;
-  }
-  .nl-signal span:nth-child(2) {
-    height: 100%;
-    animation-delay: -0.45s;
-  }
-  .nl-signal span:nth-child(3) {
-    height: 58%;
-    animation-delay: -0.9s;
-  }
-  .nl-signal span:nth-child(4) {
-    height: 78%;
-    animation-delay: -1.35s;
-  }
-  .nl-hl {
-    font-size: var(--text-title);
-    line-height: var(--text-title--line-height);
-    letter-spacing: var(--text-title--letter-spacing);
-    font-weight: 600;
-  }
-  .nl-right {
-    display: flex;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-  .nl-input {
-    min-width: 0;
-    flex: 1;
-    padding: 0.75rem;
-    border: 1px solid var(--color-neutral-100);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    font: inherit;
-  }
-  .nl-input::placeholder {
-    color: var(--color-ink-muted);
-  }
-  .nl-btn {
-    border-radius: var(--radius-md);
-    background: var(--color-brand);
-    color: var(--color-surface);
-    box-shadow: var(--shadow-brand);
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-  }
-  .nl-btn:hover {
-    background: var(--color-brand-strong);
-  }
-
   @keyframes gh-orbit-spin {
     to {
       transform: rotate(1turn);
     }
   }
 
-  @keyframes nl-signal-wave {
-    to {
-      height: 30%;
-      opacity: 0.45;
-    }
-  }
-  .nl-btn:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
   a:focus-visible,
-  button:focus-visible,
-  input:focus-visible {
+  button:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
   }
@@ -961,9 +847,6 @@ const totalCountFormatted = String(posts.length).padStart(3, '0');
     .articles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .nl-strip {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 600px) {
     .featured,
@@ -982,13 +865,6 @@ const totalCountFormatted = String(posts.length).padStart(3, '0');
     }
     .gh-count {
       text-align: right;
-    }
-    .nl-strip {
-      padding: 1.5rem;
-      margin-block: 3rem;
-    }
-    .nl-right {
-      flex-direction: column;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -44,7 +44,7 @@ try {
     }
   }
 } catch {
-  // The verified fallback keeps the teaser useful if YouTube is unavailable at build time.
+  // Keep the teaser useful if YouTube is unavailable for this request.
 }
 
 const latestVideoDate = new Intl.DateTimeFormat('pt-BR', {
@@ -56,10 +56,8 @@ const latestVideoDate = new Intl.DateTimeFormat('pt-BR', {
 /**
  * Últimos posts do blog.
  *
- * A home é pré-renderizada, portanto estes posts são resolvidos no build — o
- * que é aceitável para uma página de marketing, que é reconstruída a cada
- * deploy. Se o Sanity falhar ou não houver posts, a seção simplesmente não
- * renderiza: o build nunca quebra por causa do CMS.
+ * A home consulta os posts a cada requisição. Se o Sanity falhar ou não houver
+ * posts, a seção continua exibindo o vídeo sem quebrar a página.
  */
 let posts: Awaited<ReturnType<typeof getBlogList>>['posts'] = [];
 

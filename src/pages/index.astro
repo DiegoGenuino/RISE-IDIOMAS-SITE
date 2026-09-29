@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/nav/Navbar.astro';
 import Hero from '../sections/hero/Hero.astro';
@@ -21,6 +23,8 @@ import Analytics from '@vercel/analytics/astro';
 import { courses } from '../data/courses';
 import { faq } from '../data/faq';
 import { site } from '../data/site';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
 
 const organizationSchema = {
   '@context': 'https://schema.org',
